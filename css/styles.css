@@ -26,6 +26,22 @@
     #e3e5e8 100%
   );
 
+  /* Brushed-chrome fill for buttons: light top, dark middle band, light bottom,
+     so it reads as metal rather than plain white */
+  --silver-metal: linear-gradient(
+    180deg,
+    #fafbfc 0%,
+    #d9dce1 18%,
+    #a9adb4 47%,
+    #878b92 53%,
+    #b5b8be 78%,
+    #e2e4e8 100%
+  );
+  /* Darker steel for secondary buttons, so they still sit below the chrome ones */
+  --steel-metal: linear-gradient(180deg, #d3d6da 0%, #a4a8ae 45%, #80848b 55%, #a9acb2 100%);
+  --metal-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+
   --font-display: "Bebas Neue", Impact, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
 
@@ -154,27 +170,46 @@ textarea {
     background-position 0.6s var(--ease), border-color 0.3s;
 }
 
-.btn--silver {
-  background: var(--silver-gradient);
-  background-size: 200% auto;
+/* Both button styles are metal with black, slightly engraved lettering */
+.btn--silver,
+.btn--ghost {
+  position: relative;
+  overflow: hidden;
+  border-color: #6f737a;
+  box-shadow: var(--metal-bevel);
   color: var(--black);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-.btn--silver:hover {
-  background-position: right center;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(230, 232, 236, 0.18);
+.btn--silver {
+  background: var(--silver-metal);
 }
 
 .btn--ghost {
-  border-color: var(--line-strong);
-  color: var(--silver-light);
+  background: var(--steel-metal);
 }
 
+/* Light glint that sweeps across the metal on hover */
+.btn--silver::after,
+.btn--ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease);
+  pointer-events: none;
+}
+
+.btn--silver:hover,
 .btn--ghost:hover {
-  border-color: var(--silver);
-  background: rgba(255, 255, 255, 0.04);
   transform: translateY(-2px);
+  box-shadow: var(--metal-bevel), 0 10px 30px rgba(200, 204, 210, 0.22);
+}
+
+.btn--silver:hover::after,
+.btn--ghost:hover::after {
+  transform: translateX(120%);
 }
 
 .btn--full {
@@ -190,8 +225,13 @@ textarea {
   align-items: center;
   justify-content: space-between;
   padding: 1.4rem clamp(1.5rem, 4vw, 3rem);
-  transition: background 0.4s, padding 0.4s, border-color 0.4s;
+  transition: background 0.4s, padding 0.4s, border-color 0.4s, transform 0.5s var(--ease);
   border-bottom: 1px solid transparent;
+}
+
+/* Slides away while scrolling down, returns on scroll up (see initScrollEffects) */
+.nav.is-hidden {
+  transform: translateY(-100%);
 }
 
 .nav.is-scrolled {
@@ -260,7 +300,8 @@ textarea {
 }
 
 .nav__links .nav__cta:hover {
-  background: var(--silver-light);
+  background: var(--silver-metal);
+  box-shadow: var(--metal-bevel);
   color: var(--black);
 }
 
@@ -317,13 +358,22 @@ textarea {
   overflow: hidden;
 }
 
-/* Background photo: black & white, darkened, with a slow push-in like a camera move */
+/* Background footage: black & white, darkened, with a slow push-in like a camera move.
+   The photo shows until the video starts (or instead of it, with reduced motion). */
 .hero__bg {
   position: absolute;
   inset: 0;
   background: url("../assets/photos/full/photo-04.jpg") center / cover no-repeat;
-  filter: grayscale(1) brightness(0.32) contrast(1.1);
+  filter: grayscale(1) brightness(0.36) contrast(1.15);
   animation: push-in 30s ease-out forwards;
+}
+
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hero__bg::after {
@@ -419,6 +469,7 @@ textarea {
 .hero__content {
   position: relative;
   z-index: 1;
+  will-change: transform, opacity; /* moved by the scroll effect */
 }
 
 .hero__title {
@@ -601,7 +652,29 @@ textarea {
   background: linear-gradient(160deg, var(--black-3), var(--black-2) 60%);
   border: 1px solid var(--line);
   overflow: hidden;
-  transition: transform 0.5s var(--ease), border-color 0.5s;
+}
+
+/* 3D tilt toward the mouse; --rx/--ry/--gx/--gy are set by initTilt() in main.js */
+.card,
+.skill {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+}
+
+/* Soft glare that follows the mouse */
+.card::before,
+.skill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.09), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.card:hover::before,
+.skill:hover::before {
+  opacity: 1;
 }
 
 /* Light sweep on hover */
@@ -616,7 +689,7 @@ textarea {
 }
 
 .card:hover {
-  transform: translateY(-6px);
+  --lift: -6px;
   border-color: var(--line-strong);
 }
 
@@ -698,7 +771,8 @@ textarea {
 }
 
 .filter.is-active {
-  background: var(--silver-light);
+  background: var(--silver-metal);
+  box-shadow: var(--metal-bevel);
   border-color: var(--silver-light);
   color: var(--black);
 }
@@ -783,6 +857,21 @@ textarea {
 
 .work__item:hover .work__play {
   transform: scale(1.12);
+}
+
+/* Silent preview clip that fades in over the thumbnail while hovered */
+.work__preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+
+.work__item:hover .work__preview {
+  opacity: 1;
 }
 
 .work__badge {
@@ -877,6 +966,8 @@ textarea {
 }
 
 .skill {
+  position: relative;
+  overflow: hidden;
   padding: 2rem;
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -908,7 +999,7 @@ textarea {
 }
 
 .chip:hover {
-  background: var(--silver-light);
+  background: var(--silver-metal);
   color: var(--black);
 }
 
@@ -1133,11 +1224,10 @@ textarea {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--silver-gradient);
-  background-size: 200% auto;
+  background: var(--silver-metal);
   color: var(--black);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.15);
-  transition: transform 0.4s var(--ease), background-position 0.6s var(--ease);
+  box-shadow: var(--metal-bevel), 0 8px 30px rgba(0, 0, 0, 0.6);
+  transition: transform 0.4s var(--ease), filter 0.4s var(--ease);
 }
 
 .wa-float svg {
@@ -1147,7 +1237,7 @@ textarea {
 
 .wa-float:hover {
   transform: translateY(-3px) scale(1.05);
-  background-position: right center;
+  filter: brightness(1.1);
 }
 
 /* Gentle pulse ring to draw the eye */
@@ -1243,6 +1333,14 @@ textarea {
   max-height: calc(100svh - 9rem);
   border-radius: 8px;
   object-fit: contain;
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+
+.lightbox__figure img.is-loaded {
+  opacity: 1;
+  transform: none;
 }
 
 .lightbox__figure figcaption {
@@ -1273,7 +1371,7 @@ textarea {
 }
 
 .lightbox__nav:hover {
-  background: var(--silver-light);
+  background: var(--silver-metal);
   color: var(--black);
 }
 
@@ -1293,17 +1391,98 @@ textarea {
 }
 
 /* ---------- Scroll reveal ---------- */
+/* Uses `translate` (not `transform`) so it doesn't clash with hover/tilt transforms */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  translate: 0 30px;
+  transition: opacity 0.9s var(--ease), translate 0.9s var(--ease);
   transition-delay: var(--delay, 0ms);
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: none;
+  translate: none;
 }
+
+/* Tilting cards: the reveal waits for its delay, but the tilt responds immediately */
+.card.reveal,
+.skill.reveal {
+  transition: opacity 0.9s var(--ease), translate 0.9s var(--ease), transform 0.3s ease-out,
+    border-color 0.5s;
+  transition-delay: var(--delay, 0ms), var(--delay, 0ms), 0s, 0s;
+}
+
+/* Section headings wipe upward into view */
+.section__head .section__title {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.1s var(--ease) 0.15s;
+}
+
+.section__head.is-visible .section__title {
+  clip-path: inset(0 0 -10% 0); /* slight negative bottom so descenders aren't cut */
+}
+
+/* ---------- Scroll progress bar ---------- */
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 2px;
+  background: var(--silver-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* ---------- Opening intro ---------- */
+body.is-intro {
+  overflow: hidden;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.intro__bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50.5%; /* slight overlap so no gap shows in the middle */
+  background: var(--black);
+}
+
+.intro__bar--top { top: 0; }
+.intro__bar--bottom { bottom: 0; }
+
+.intro__logo {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 8rem);
+  letter-spacing: 0.15em;
+  animation: intro-logo 1.4s var(--ease) both;
+}
+
+@keyframes intro-logo {
+  from { opacity: 0; letter-spacing: 0.6em; }
+  to { opacity: 1; letter-spacing: 0.15em; }
+}
+
+/* Bars part like a letterbox opening, then the whole intro fades out */
+.intro.is-open .intro__bar--top { animation: bar-up 1.1s var(--ease) forwards; }
+.intro.is-open .intro__bar--bottom { animation: bar-down 1.1s var(--ease) forwards; }
+.intro.is-open .intro__logo { animation: intro-logo-out 0.5s ease forwards; }
+.intro.is-open { animation: intro-fade 0.3s ease 1s forwards; }
+
+@keyframes bar-up { to { transform: translateY(-100%); } }
+@keyframes bar-down { to { transform: translateY(100%); } }
+@keyframes intro-logo-out { to { opacity: 0; transform: scale(1.08); } }
+@keyframes intro-fade { to { opacity: 0; } }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {

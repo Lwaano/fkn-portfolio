@@ -60,6 +60,9 @@ function renderWork() {
         ? `<img src="${project.thumbnail}" alt="${project.title}" loading="lazy" />`
         : `<div class="work__placeholder"><span>${project.category}</span></div>`;
       const playable = Boolean(project.video);
+      const preview = project.preview
+        ? `<video class="work__preview" src="${project.preview}" muted loop playsinline preload="none"></video>`
+        : "";
 
       // A card either plays a video, links somewhere (e.g. the gallery), or just shows an image
       const media = project.link
@@ -68,7 +71,7 @@ function renderWork() {
            </a>`
         : `<button class="work__media" ${playable ? `data-video="${project.video}"` : "disabled"}
                    aria-label="${playable ? `Play ${project.title}` : project.title}">
-             ${thumb}
+             ${thumb}${preview}
              ${playable ? `<span class="work__play">${ICONS.play}</span>` : ""}
            </button>`;
 
@@ -102,7 +105,8 @@ function renderGallery() {
   $("#galleryGrid").innerHTML = photos
     .map(
       ([num, caption], i) => `
-      <button class="gallery__item ${i >= initialCount ? "is-hidden" : ""}" data-index="${i}" aria-label="Open photo: ${caption}">
+      <button class="gallery__item reveal ${i >= initialCount ? "is-hidden" : ""}" data-index="${i}"
+              style="--delay:${(i % 4) * 80}ms" aria-label="Open photo: ${caption}">
         <img src="${photoPath("thumb", num)}" alt="${caption}" loading="lazy" />
       </button>`
     )
@@ -172,7 +176,7 @@ function renderContact() {
 
 /* ================= INTERACTIONS ================= */
 
-/** Mobile menu toggle + solid background once the page scrolls */
+/** Mobile menu toggle */
 function initNav() {
   const nav = $("#nav");
   const toggle = $("#navToggle");
@@ -185,10 +189,118 @@ function initNav() {
 
   toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
   links.addEventListener("click", (e) => e.target.matches("a") && setOpen(false));
+}
 
-  const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 40);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+/**
+ * Everything that reacts to scrolling, in one handler run once per frame:
+ *  - nav gets a solid background, hides when scrolling down and returns when scrolling up
+ *  - silver progress bar across the top
+ *  - hero title drifts up and fades as you leave it
+ */
+function initScrollEffects() {
+  const nav = $("#nav");
+  const progress = $("#progress");
+  const heroContent = $(".hero__content");
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  const update = () => {
+    const y = window.scrollY;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+    nav.classList.toggle("is-scrolled", y > 40);
+    // Hide only after the hero, and never while the mobile menu is open
+    const scrollingDown = y > lastY;
+    nav.classList.toggle("is-hidden", scrollingDown && y > window.innerHeight * 0.6 && !nav.classList.contains("is-open"));
+
+    progress.style.transform = `scaleX(${maxScroll > 0 ? y / maxScroll : 0})`;
+
+    if (!prefersReducedMotion && y < window.innerHeight) {
+      heroContent.style.transform = `translateY(${y * 0.35}px)`;
+      heroContent.style.opacity = String(1 - y / (window.innerHeight * 0.8));
+    }
+
+    lastY = y;
+    ticking = false;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        requestAnimationFrame(update);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+  update();
+}
+
+/** Cinematic opening: letterbox bars part, then the intro is removed. Plays once per visit. */
+function initIntro() {
+  const intro = $("#intro");
+  if (prefersReducedMotion || sessionStorage.getItem("introSeen")) {
+    intro.remove();
+    return;
+  }
+  sessionStorage.setItem("introSeen", "1");
+  document.body.classList.add("is-intro");
+
+  // Wait for the page to load (or 2.5s at most) so the reveal isn't of a half-drawn page
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    intro.classList.add("is-open");
+    document.body.classList.remove("is-intro");
+    intro.addEventListener("animationend", (e) => e.target === intro && intro.remove());
+    setTimeout(() => intro.remove(), 1600); // safety net if animationend never fires
+  };
+  window.addEventListener("load", () => setTimeout(start, 600));
+  setTimeout(start, 2500);
+}
+
+/** Hero background video: play it unless the visitor prefers reduced motion */
+function initHeroVideo() {
+  const video = $("#heroVideo");
+  if (prefersReducedMotion) return; // the poster photo shows instead
+  video.play().catch(() => {}); // some browsers block autoplay; the poster stays visible
+}
+
+/** Work cards with a preview clip play it silently while hovered */
+function initWorkPreview() {
+  document.querySelectorAll(".work__item").forEach((item) => {
+    const video = item.querySelector(".work__preview");
+    if (!video) return;
+    item.addEventListener("mouseenter", () => video.play().catch(() => {}));
+    item.addEventListener("mouseleave", () => {
+      video.pause();
+      video.currentTime = 0;
+    });
+  });
+}
+
+/** Cards tilt slightly toward the mouse, with a soft glare (mouse/trackpad only) */
+function initTilt() {
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!canHover || prefersReducedMotion) return;
+
+  document.querySelectorAll(".card, .skill").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width; // 0 → 1 across the card
+      const y = (e.clientY - rect.top) / rect.height;
+      card.style.setProperty("--rx", `${(0.5 - y) * 8}deg`);
+      card.style.setProperty("--ry", `${(x - 0.5) * 8}deg`);
+      card.style.setProperty("--gx", `${x * 100}%`);
+      card.style.setProperty("--gy", `${y * 100}%`);
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  });
 }
 
 /** Highlight the nav link for the section currently in view */
@@ -341,6 +453,8 @@ function initGallery() {
   const show = (index) => {
     current = (index + photos.length) % photos.length; // wrap around at either end
     const [num, caption] = photos[current];
+    img.classList.remove("is-loaded"); // fade the new photo in once it has loaded
+    img.onload = () => img.classList.add("is-loaded");
     img.src = photoPath("full", num);
     img.alt = caption;
     $("#lightboxCaption").textContent = caption;
@@ -440,9 +554,14 @@ document.addEventListener("DOMContentLoaded", () => {
   renderSkills();
   renderContact();
 
+  initIntro();
   initNav();
+  initScrollEffects();
   initActiveLink();
   initReveal();
+  initHeroVideo();
+  initWorkPreview();
+  initTilt();
   initRoleRotator();
   initTimecode();
   initWorkFilter();

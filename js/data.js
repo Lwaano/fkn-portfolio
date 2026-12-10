@@ -107,6 +107,7 @@ const SITE = {
       category: "Videography",
       description: "Voter education event — highlights film",
       thumbnail: "assets/video/event-highlights-poster.jpg",
+      preview: "assets/video/hero-loop.mp4", // silent clip that plays when the card is hovered
       video: "assets/video/event-highlights.mp4",
     },
     {
