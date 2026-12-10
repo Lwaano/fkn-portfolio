@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FNK — Videography · Filmmaking · Marketing</title>
+  <meta name="description" content="FNK's portfolio — creative media professional specialising in videography, filmmaking and strategic marketing." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== NAVIGATION ========== -->
+  <header class="nav" id="nav">
+    <a href="#home" class="nav__logo silver">FNK</a>
+    <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span>
+    </button>
+    <nav class="nav__links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#work">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact" class="nav__cta">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== HERO ========== -->
+    <section class="hero" id="home">
+      <div class="viewfinder" aria-hidden="true">
+        <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+        <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+        <div class="vf-rec"><span class="vf-dot"></span>REC</div>
+        <div class="vf-timecode" id="timecode">00:00:00:00</div>
+        <div class="vf-meta">4K · 24FPS · ISO 800</div>
+      </div>
+
+      <div class="hero__content">
+        <p class="eyebrow reveal">Creative Media Professional</p>
+        <h1 class="hero__title reveal">
+          <span class="silver shine">FNK'S</span>
+          <span class="hero__title-outline">PORTFOLIO</span>
+        </h1>
+        <p class="hero__role reveal">
+          <span id="roleText">Videographer</span><span class="caret" aria-hidden="true">|</span>
+        </p>
+        <div class="hero__actions reveal">
+          <a href="#work" class="btn btn--silver">View My Work</a>
+          <a href="#contact" class="btn btn--ghost">Let's Collaborate</a>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-cue" aria-label="Scroll to About section"><span></span></a>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section class="section" id="about">
+      <div class="container about">
+        <div class="section__head reveal">
+          <p class="eyebrow">01 — About</p>
+          <h2 class="section__title">Stories told <span class="silver">frame by frame</span></h2>
+        </div>
+        <div class="about__text reveal" id="aboutText"></div>
+        <ol class="process" id="process"></ol>
+      </div>
+    </section>
+
+    <!-- ========== SERVICES ========== -->
+    <section class="section section--alt" id="services">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">02 — Professional Services</p>
+          <h2 class="section__title">What I <span class="silver">create</span></h2>
+        </div>
+        <div class="services" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== WORK ========== -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">03 — Selected Work</p>
+          <h2 class="section__title">The <span class="silver">reel</span></h2>
+        </div>
+        <div class="filters reveal" id="workFilters" role="tablist" aria-label="Filter projects"></div>
+        <div class="work" id="workGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== SKILLS ========== -->
+    <section class="section section--alt" id="skills">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">04 — Technical Skills</p>
+          <h2 class="section__title">Craft &amp; <span class="silver">toolkit</span></h2>
+        </div>
+        <div class="skills" id="skillsGrid"></div>
+      </div>
+      <div class="marquee" aria-label="Tools and equipment">
+        <div class="marquee__track" id="toolsTrack"></div>
+      </div>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section class="section" id="contact">
+      <div class="container contact">
+        <div class="contact__intro reveal">
+          <p class="eyebrow">05 — Contact</p>
+          <h2 class="section__title">Let's make something <span class="silver">worth watching</span></h2>
+          <p class="muted">Have a project, event or brand story in mind? Send a message and let's talk about bringing it to life.</p>
+          <a class="contact__email" id="contactEmail" href="#"></a>
+          <ul class="socials" id="socials"></ul>
+        </div>
+
+        <form class="form reveal" id="contactForm" novalidate>
+          <div class="form__row">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="form__row">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="form__row">
+            <label for="service">Service</label>
+            <select id="service" name="service"></select>
+          </div>
+          <div class="form__row">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </div>
+          <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn--silver btn--full">Send Message</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="silver footer__logo">FNK</p>
+    <p class="muted">© <span id="year"></span> FNK. Visual storytelling · Filmmaking · Marketing.</p>
+  </footer>
+
+  <!-- ========== VIDEO MODAL ========== -->
+  <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Project video" hidden>
+    <button class="modal__close" id="modalClose" aria-label="Close video">&times;</button>
+    <div class="modal__frame" id="modalFrame"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
