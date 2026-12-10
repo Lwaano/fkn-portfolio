@@ -61,13 +61,20 @@ function renderWork() {
         : `<div class="work__placeholder"><span>${project.category}</span></div>`;
       const playable = Boolean(project.video);
 
+      // A card either plays a video, links somewhere (e.g. the gallery), or just shows an image
+      const media = project.link
+        ? `<a class="work__media" href="${project.link}" aria-label="View ${project.title}">
+             ${thumb}<span class="work__badge">View gallery</span>
+           </a>`
+        : `<button class="work__media" ${playable ? `data-video="${project.video}"` : "disabled"}
+                   aria-label="${playable ? `Play ${project.title}` : project.title}">
+             ${thumb}
+             ${playable ? `<span class="work__play">${ICONS.play}</span>` : ""}
+           </button>`;
+
       return `
       <article class="work__item reveal" data-category="${project.category}" style="--delay:${(i % 3) * 100}ms">
-        <button class="work__media" ${playable ? `data-video="${project.video}"` : "disabled"}
-                aria-label="${playable ? `Play ${project.title}` : project.title}">
-          ${thumb}
-          ${playable ? `<span class="work__play">${ICONS.play}</span>` : ""}
-        </button>
+        ${media}
         <div class="work__info">
           <h3>${project.title}</h3>
           <p>${project.description}</p>
@@ -76,13 +83,34 @@ function renderWork() {
     })
     .join("");
 
-  const categories = ["All", ...SITE.services.map((s) => s.title)];
+  const categories = ["All", ...new Set(SITE.work.map((w) => w.category))];
   $("#workFilters").innerHTML = categories
     .map(
       (cat, i) =>
         `<button class="filter ${i === 0 ? "is-active" : ""}" role="tab" aria-selected="${i === 0}" data-filter="${cat}">${cat}</button>`
     )
     .join("");
+}
+
+const photoPath = (size, num) => `assets/photos/${size}/photo-${String(num).padStart(2, "0")}.jpg`;
+
+function renderGallery() {
+  const { title, subtitle, photos, initialCount } = SITE.gallery;
+  $("#galleryTitle").innerHTML = `<span class="silver">${title}</span>`;
+  $("#gallerySubtitle").textContent = subtitle;
+
+  $("#galleryGrid").innerHTML = photos
+    .map(
+      ([num, caption], i) => `
+      <button class="gallery__item ${i >= initialCount ? "is-hidden" : ""}" data-index="${i}" aria-label="Open photo: ${caption}">
+        <img src="${photoPath("thumb", num)}" alt="${caption}" loading="lazy" />
+      </button>`
+    )
+    .join("");
+
+  const more = $("#galleryMore");
+  more.textContent = `View all ${photos.length} photos`;
+  more.hidden = photos.length <= initialCount;
 }
 
 function renderSkills() {
@@ -101,18 +129,43 @@ function renderSkills() {
   $("#toolsTrack").innerHTML = tools + tools;
 }
 
+/** WhatsApp chat link for the number marked whatsapp: true, optionally with a pre-written message */
+function whatsappLink(text = "") {
+  const phone = SITE.phones.find((p) => p.whatsapp);
+  const digits = phone.number.replace(/\D/g, "");
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+
 function renderContact() {
   const email = $("#contactEmail");
   email.textContent = SITE.email;
   email.href = `mailto:${SITE.email}`;
 
-  $("#socials").innerHTML = SITE.socials
+  // Phone numbers (WhatsApp chat or tap to call) followed by social profiles
+  const phones = SITE.phones.map(({ number, whatsapp }) =>
+    whatsapp
+      ? `<li><span class="contact__label">WhatsApp</span>
+           <a href="${whatsappLink()}" target="_blank" rel="noopener">${number}</a></li>`
+      : `<li><span class="contact__label">Phone</span><a href="tel:+${number.replace(/\D/g, "")}">${number}</a></li>`
+  );
+  const socials = SITE.socials.map(
+    (s) => `<li><span class="contact__label">${s.label}</span>
+              <a href="${s.url}" target="_blank" rel="noopener">${s.handle}</a></li>`
+  );
+  $("#contactList").innerHTML = [...phones, ...socials].join("");
+
+  $("#footerSocials").innerHTML = SITE.socials
     .map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${s.label}</a></li>`)
     .join("");
 
-  $("#service").innerHTML = ["General enquiry", ...SITE.services.map((s) => s.title)]
-    .map((opt) => `<option>${opt}</option>`)
-    .join("");
+  $("#service").innerHTML =
+    `<option value="" disabled selected>Choose a service</option>` +
+    SITE.booking.services.map((opt) => `<option>${opt}</option>`).join("");
+
+  // Bookings are for the future, so the date picker starts at today
+  $("#date").min = new Date().toLocaleDateString("en-CA"); // en-CA gives YYYY-MM-DD
+
+  $("#waFloat").href = whatsappLink(SITE.booking.greeting);
 
   $("#year").textContent = new Date().getFullYear();
 }
@@ -250,7 +303,10 @@ function initVideoModal() {
   const frame = $("#modalFrame");
 
   const open = (url) => {
-    frame.innerHTML = `<iframe src="${url}" title="Project video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    // Local video files play in a <video> tag; YouTube/Vimeo links use an embed
+    frame.innerHTML = /\.(mp4|webm)$/i.test(url)
+      ? `<video src="${url}" controls autoplay playsinline></video>`
+      : `<iframe src="${url}" title="Project video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     $("#modalClose").focus();
@@ -270,29 +326,108 @@ function initVideoModal() {
   document.addEventListener("keydown", (e) => e.key === "Escape" && !modal.hidden && close());
 }
 
-/** Validate the form, then open the visitor's email app with the message filled in */
-function initContactForm() {
-  const form = $("#contactForm");
+/** "View all" button + full-screen photo viewer with arrow-key navigation */
+function initGallery() {
+  const { photos } = SITE.gallery;
+  const box = $("#lightbox");
+  const img = $("#lightboxImg");
+  let current = 0;
+
+  $("#galleryMore").addEventListener("click", (e) => {
+    document.querySelectorAll(".gallery__item.is-hidden").forEach((el) => el.classList.remove("is-hidden"));
+    e.currentTarget.hidden = true;
+  });
+
+  const show = (index) => {
+    current = (index + photos.length) % photos.length; // wrap around at either end
+    const [num, caption] = photos[current];
+    img.src = photoPath("full", num);
+    img.alt = caption;
+    $("#lightboxCaption").textContent = caption;
+    $("#lightboxCount").textContent = `${current + 1} / ${photos.length}`;
+  };
+
+  const open = (index) => {
+    show(index);
+    box.hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#lightboxClose").focus();
+  };
+
+  const close = () => {
+    box.hidden = true;
+    document.body.style.overflow = "";
+  };
+
+  $("#galleryGrid").addEventListener("click", (e) => {
+    const item = e.target.closest(".gallery__item");
+    if (item) open(Number(item.dataset.index));
+  });
+  $("#lightboxPrev").addEventListener("click", () => show(current - 1));
+  $("#lightboxNext").addEventListener("click", () => show(current + 1));
+  $("#lightboxClose").addEventListener("click", close);
+  box.addEventListener("click", (e) => e.target === box && close());
+
+  document.addEventListener("keydown", (e) => {
+    if (box.hidden) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+}
+
+/** Turns "2027-03-14" into "14 March 2027" */
+function formatDate(value) {
+  return new Date(`${value}T00:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** Build the booking message as lines; empty optional fields are left out */
+function bookingLines({ name, date, location, details }) {
+  return [
+    `Name: ${name}`,
+    date && `Date: ${formatDate(date)}`,
+    location && `Location: ${location}`,
+    `Details: ${details}`,
+  ].filter(Boolean);
+}
+
+/** Booking form: checks the required fields, then opens WhatsApp or email with the request written out */
+function initBookingForm() {
+  const form = $("#bookingForm");
   const status = $("#formStatus");
-  const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+  const setStatus = (text, type) => {
+    status.textContent = text;
+    status.className = `form__status is-${type}`;
+  };
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const { name, email, service, message } = form.elements;
 
-    if (!name.value.trim() || !isEmail(email.value) || !message.value.trim()) {
-      status.textContent = "Please fill in your name, a valid email and a message.";
-      status.className = "form__status is-error";
+    // Read and trim every field into a plain object
+    const data = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
+
+    if (!data.name || !data.service || !data.details) {
+      setStatus("Please add your name, choose a service and tell me about the project.", "error");
       return;
     }
 
-    const subject = encodeURIComponent(`${service.value} — ${name.value.trim()}`);
-    const body = encodeURIComponent(`${message.value.trim()}\n\nFrom: ${name.value.trim()} (${email.value})`);
-    window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
+    const lines = bookingLines(data);
 
-    status.textContent = "Opening your email app… thank you for reaching out!";
-    status.className = "form__status is-success";
-    form.reset();
+    if (e.submitter?.dataset.channel === "email") {
+      const subject = encodeURIComponent(`Booking request — ${data.service} — ${data.name}`);
+      const body = encodeURIComponent(lines.join("\n"));
+      window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
+      setStatus("Opening your email app… thank you for your booking request!", "success");
+    } else {
+      // *text* shows as bold in WhatsApp
+      window.open(whatsappLink([`*Booking request — ${data.service}*`, ...lines].join("\n")), "_blank", "noopener");
+      setStatus("Opening WhatsApp… just press send. Thank you for your booking request!", "success");
+    }
   });
 }
 
@@ -301,6 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAbout();
   renderServices();
   renderWork();
+  renderGallery();
   renderSkills();
   renderContact();
 
@@ -311,5 +447,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initTimecode();
   initWorkFilter();
   initVideoModal();
-  initContactForm();
+  initGallery();
+  initBookingForm();
 });

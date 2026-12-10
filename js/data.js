@@ -10,13 +10,21 @@ const SITE = {
   // Rotating words under the hero title
   roles: ["Videographer", "Filmmaker", "Visual Storyteller", "Marketer"],
 
-  // TODO: replace with the real contact details
-  email: "hello@example.com",
+  email: "Kalalafostinak@gmail.com",
+  // whatsapp: true makes the number open a WhatsApp chat instead of a phone call
+  phones: [
+    { number: "+260 97 314 3829", whatsapp: true },
+    { number: "+260 96 815 8540" },
+  ],
+  // Booking form: the service options, and the message the floating WhatsApp button starts with
+  booking: {
+    services: ["Videography", "Filmmaking", "Photography", "Marketing", "Other"],
+    greeting: "Hi FNK, I'd like to make a booking.",
+  },
+
   socials: [
-    { label: "Instagram", url: "#" },
-    { label: "YouTube", url: "#" },
-    { label: "LinkedIn", url: "#" },
-    { label: "Vimeo", url: "#" },
+    { label: "Instagram", handle: "@createdbyfnk", url: "https://www.instagram.com/createdbyfnk/" },
+    { label: "LinkedIn", handle: "Fostina Kalala", url: "https://www.linkedin.com/in/fostina-kalala-404940263/" },
   ],
 
   about: [
@@ -87,18 +95,79 @@ const SITE = {
   ],
 
   /**
-   * Portfolio projects.
-   *  - category must match one of the service titles above (used by the filter)
+   * Portfolio projects (the filter buttons are built from the categories used here).
    *  - thumbnail: path to an image, e.g. "assets/promo.jpg" (leave "" for a placeholder)
-   *  - video: a YouTube/Vimeo *embed* URL, e.g. "https://www.youtube.com/embed/VIDEO_ID"
-   *    (leave "" if there's no video — the card just won't be playable)
+   *  - video: an .mp4 file in assets/video/, or a YouTube/Vimeo *embed* URL
+   *    e.g. "https://www.youtube.com/embed/VIDEO_ID" — opens in a pop-up player
+   *  - link: where the card goes instead of playing a video, e.g. "#gallery"
    */
   work: [
-    { title: "Brand Promo", category: "Videography", description: "Commercial and brand video", thumbnail: "", video: "" },
-    { title: "Event Coverage", category: "Videography", description: "Highlights film", thumbnail: "", video: "" },
-    { title: "Short Film", category: "Filmmaking", description: "Written, shot and directed", thumbnail: "", video: "" },
-    { title: "Documentary", category: "Filmmaking", description: "Interview-led storytelling", thumbnail: "", video: "" },
-    { title: "Social Campaign", category: "Marketing", description: "Content strategy and reels", thumbnail: "", video: "" },
-    { title: "Colour Grade", category: "Filmmaking", description: "Post-production in DaVinci", thumbnail: "", video: "" },
+    {
+      title: "Count Me In",
+      category: "Videography",
+      description: "Voter education event — highlights film",
+      thumbnail: "assets/video/event-highlights-poster.jpg",
+      video: "assets/video/event-highlights.mp4",
+    },
+    {
+      title: "Peace Building Initiative",
+      category: "Photography",
+      description: "Event coverage — 39 photographs",
+      thumbnail: "assets/photos/thumb/photo-41.jpg",
+      link: "#gallery",
+    },
   ],
+
+  /**
+   * Photo gallery.
+   * Each photo is [number, caption] → assets/photos/thumb/photo-NN.jpg (grid)
+   * and assets/photos/full/photo-NN.jpg (full screen). The first `initialCount`
+   * show straight away; the rest appear with the "View all" button.
+   */
+  gallery: {
+    title: "Peace Building Initiative",
+    subtitle: "For peaceful and credible 2026 general elections · Anglican Cathedral of the Holy Cross, Lusaka",
+    initialCount: 12,
+    photos: [
+      [41, "Group photo on the cathedral steps"],
+      [28, "Speaker addresses the congregation"],
+      [1, "Choir leads worship"],
+      [4, "The congregation inside the cathedral"],
+      [10, "Guests during the service"],
+      [33, "Speaker at the podium"],
+      [15, "Opening address"],
+      [26, "Worship and praise"],
+      [14, "Clergy seated at the front"],
+      [12, "Guest listening to the address"],
+      [30, "Speaker at the podium"],
+      [40, "Group photo outside the cathedral"],
+      [2, "Live coverage of the service"],
+      [3, "The congregation"],
+      [5, "Speaker at the podium"],
+      [6, "Guests during the service"],
+      [11, "Guests during the service"],
+      [13, "Member of the clergy"],
+      [16, "Guests stand during the service"],
+      [17, "Guests stand during the service"],
+      [18, "Guests stand during the service"],
+      [19, "Guests during the service"],
+      [20, "Guests during the service"],
+      [21, "Guests during the service"],
+      [22, "The congregation"],
+      [23, "The congregation"],
+      [24, "The congregation"],
+      [25, "Worship and praise"],
+      [27, "Guests during the service"],
+      [29, "Speaker addresses the congregation"],
+      [31, "Speaker at the podium"],
+      [32, "Speaker at the podium"],
+      [34, "Guests during the service"],
+      [35, "Registration table"],
+      [36, "Speaker at the podium"],
+      [37, "Speaker at the podium"],
+      [38, "Speaker at the podium"],
+      [39, "Speaker at the podium"],
+      [42, "Group photo outside the cathedral"],
+    ],
+  },
 };

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -24,14 +24,16 @@
       <a href="#about">About</a>
       <a href="#services">Services</a>
       <a href="#work">Work</a>
+      <a href="#gallery">Gallery</a>
       <a href="#skills">Skills</a>
-      <a href="#contact" class="nav__cta">Contact</a>
+      <a href="#contact" class="nav__cta">Book Me</a>
     </nav>
   </header>
 
   <main>
     <!-- ========== HERO ========== -->
     <section class="hero" id="home">
+      <div class="hero__bg" aria-hidden="true"></div>
       <div class="viewfinder" aria-hidden="true">
         <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
         <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
@@ -51,7 +53,7 @@
         </p>
         <div class="hero__actions reveal">
           <a href="#work" class="btn btn--silver">View My Work</a>
-          <a href="#contact" class="btn btn--ghost">Let's Collaborate</a>
+          <a href="#contact" class="btn btn--ghost">Book Me</a>
         </div>
       </div>
 
@@ -93,11 +95,26 @@
       </div>
     </section>
 
-    <!-- ========== SKILLS ========== -->
-    <section class="section section--alt" id="skills">
+    <!-- ========== GALLERY ========== -->
+    <section class="section section--alt" id="gallery">
       <div class="container">
         <div class="section__head reveal">
-          <p class="eyebrow">04 — Technical Skills</p>
+          <p class="eyebrow">04 — Photography</p>
+          <h2 class="section__title" id="galleryTitle"></h2>
+          <p class="section__sub" id="gallerySubtitle"></p>
+        </div>
+        <div class="gallery" id="galleryGrid"></div>
+        <div class="gallery__more">
+          <button class="btn btn--ghost" id="galleryMore" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SKILLS ========== -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">05 — Technical Skills</p>
           <h2 class="section__title">Craft &amp; <span class="silver">toolkit</span></h2>
         </div>
         <div class="skills" id="skillsGrid"></div>
@@ -111,32 +128,43 @@
     <section class="section" id="contact">
       <div class="container contact">
         <div class="contact__intro reveal">
-          <p class="eyebrow">05 — Contact</p>
+          <p class="eyebrow">06 — Book Me</p>
           <h2 class="section__title">Let's make something <span class="silver">worth watching</span></h2>
-          <p class="muted">Have a project, event or brand story in mind? Send a message and let's talk about bringing it to life.</p>
+          <p class="muted">Planning an event, a shoot or a campaign? Fill in the booking form and it goes straight to my WhatsApp with all the details, so I can get back to you quickly with availability and a quote.</p>
           <a class="contact__email" id="contactEmail" href="#"></a>
-          <ul class="socials" id="socials"></ul>
+          <ul class="contact__list" id="contactList"></ul>
         </div>
 
-        <form class="form reveal" id="contactForm" novalidate>
+        <form class="form reveal" id="bookingForm" novalidate>
+          <h3 class="form__title">Booking request</h3>
           <div class="form__row">
-            <label for="name">Name</label>
+            <label for="name">Your name *</label>
             <input id="name" name="name" type="text" autocomplete="name" required />
           </div>
-          <div class="form__row">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required />
+          <div class="form__grid">
+            <div class="form__row">
+              <label for="service">Service *</label>
+              <select id="service" name="service" required></select>
+            </div>
+            <div class="form__row">
+              <label for="date">Event date</label>
+              <input id="date" name="date" type="date" />
+            </div>
           </div>
           <div class="form__row">
-            <label for="service">Service</label>
-            <select id="service" name="service"></select>
+            <label for="location">Location</label>
+            <input id="location" name="location" type="text" placeholder="e.g. Lusaka" />
           </div>
           <div class="form__row">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="5" required></textarea>
+            <label for="details">Tell me about the project *</label>
+            <textarea id="details" name="details" rows="4" required
+                      placeholder="Type of event or project, number of guests, what you need delivered…"></textarea>
           </div>
           <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
-          <button type="submit" class="btn btn--silver btn--full">Send Message</button>
+          <div class="form__actions">
+            <button type="submit" class="btn btn--silver" data-channel="whatsapp">Book via WhatsApp</button>
+            <button type="submit" class="btn btn--ghost" data-channel="email">Send by email</button>
+          </div>
         </form>
       </div>
     </section>
@@ -144,8 +172,17 @@
 
   <footer class="footer">
     <p class="silver footer__logo">FNK</p>
+    <ul class="footer__socials" id="footerSocials"></ul>
     <p class="muted">© <span id="year"></span> FNK. Visual storytelling · Filmmaking · Marketing.</p>
   </footer>
+
+  <!-- Floating WhatsApp button (link filled in by main.js) -->
+  <a class="wa-float" id="waFloat" href="#contact" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M3.5 20.5l1.3-4.1A8.5 8.5 0 1 1 8 19.6z" stroke-linejoin="round"/>
+      <path d="M9 8.5c0 3.3 2.7 6.5 6.5 6.5l1-1.6-2-1-1 1c-1.2-.5-2.4-1.7-2.9-2.9l1-1-1-2z" fill="currentColor" stroke="none"/>
+    </svg>
+  </a>
 
   <!-- ========== VIDEO MODAL ========== -->
   <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Project video" hidden>
@@ -153,7 +190,18 @@
     <div class="modal__frame" id="modalFrame"></div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
+  <!-- ========== PHOTO LIGHTBOX ========== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+    <button class="modal__close" id="lightboxClose" aria-label="Close photo">&times;</button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" aria-label="Previous photo">&#8249;</button>
+    <figure class="lightbox__figure">
+      <img id="lightboxImg" alt="" />
+      <figcaption><span id="lightboxCaption"></span><span class="lightbox__count" id="lightboxCount"></span></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" id="lightboxNext" aria-label="Next photo">&#8250;</button>
+  </div>
+
+  <script src="js/data.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>
