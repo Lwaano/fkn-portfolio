@@ -419,6 +419,8 @@ function initVideoModal() {
     frame.innerHTML = /\.(mp4|webm)$/i.test(url)
       ? `<video src="${url}" controls autoplay playsinline></video>`
       : `<iframe src="${url}" title="Project video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    // Start playback directly too; if the browser still blocks it, the controls are there to press play
+    frame.querySelector("video")?.play().catch(() => {});
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     $("#modalClose").focus();
