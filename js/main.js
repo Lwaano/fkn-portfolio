@@ -237,14 +237,13 @@ function initScrollEffects() {
   update();
 }
 
-/** Cinematic opening: letterbox bars part, then the intro is removed. Plays once per visit. */
+/** Cinematic opening: "FNK" appears, letterbox bars part, then the intro is removed. Plays on every load. */
 function initIntro() {
   const intro = $("#intro");
-  if (prefersReducedMotion || sessionStorage.getItem("introSeen")) {
+  if (prefersReducedMotion) {
     intro.remove();
     return;
   }
-  sessionStorage.setItem("introSeen", "1");
   document.body.classList.add("is-intro");
 
   // Wait for the page to load (or 2.5s at most) so the reveal isn't of a half-drawn page

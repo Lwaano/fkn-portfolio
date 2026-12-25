@@ -111,6 +111,14 @@ const SITE = {
       video: "assets/video/event-highlights.mp4",
     },
     {
+      title: "ECZ Chairperson's Address",
+      category: "Videography",
+      description: "Official address — filmed and edited",
+      thumbnail: "assets/video/chairperson-address-poster.jpg",
+      preview: "assets/video/chairperson-address-preview.mp4",
+      video: "assets/video/chairperson-address.mp4",
+    },
+    {
       title: "Peace Building Initiative",
       category: "Photography",
       description: "Event coverage — 39 photographs",
